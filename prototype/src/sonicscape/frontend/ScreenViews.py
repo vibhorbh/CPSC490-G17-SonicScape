@@ -6,7 +6,19 @@ from src.sonicscape.database.db import create_user, verify_user
 #Distance an element must be moved for it to count as a swipe
 swipe_distance = 20
 
-class SignInScreen(arcade.View):
+class BackgroundScreen(arcade.View):
+    """Will play the background video on every screen"""
+    
+    def on_update(self, delta_time):
+        self.window.background.update(delta_time)
+    
+    def draw_background(self):
+        self.window.background.draw()
+
+
+
+
+class SignInScreen(BackgroundScreen):
     #Arcade View code for the Sign in screen for SonicScape      
     def __init__(self):
         super().__init__()
@@ -45,6 +57,8 @@ class SignInScreen(arcade.View):
     def on_draw(self):
         #wipes previous screen so new screen is not layered
         self.clear()
+        #draws background video first so everything sits ontop
+        self.draw_background()
         
         #populates the screen with the previously built texts and sprite
         self.title.draw()
@@ -56,7 +70,7 @@ class SignInScreen(arcade.View):
         
         
         
-class LoginScreen(arcade.View):
+class LoginScreen(BackgroundScreen):
     def __init__(self, window = None, background_color = None):
         super().__init__(window, background_color)
         self.manager = arcade.gui.UIManager()
@@ -116,6 +130,8 @@ class LoginScreen(arcade.View):
     #handles what happens when the screen is shown
     def on_draw(self):
         self.clear()
+        #draws background video first so everything sits ontop
+        self.draw_background()
         self.title.draw()
         self.back.draw()
         self.manager.draw()
@@ -125,7 +141,7 @@ class LoginScreen(arcade.View):
     
     
 
-class NewAccountScreen(arcade.View):
+class NewAccountScreen(BackgroundScreen):
     def __init__(self, window = None, background_color = None):
         super().__init__(window, background_color)
         self.manager = arcade.gui.UIManager()
@@ -183,6 +199,8 @@ class NewAccountScreen(arcade.View):
     
     def on_draw(self):
         self.clear()
+        #draws background video first so everything sits ontop
+        self.draw_background()
         self.title.draw()
         self.back.draw()
         self.manager.draw()
@@ -192,7 +210,7 @@ class NewAccountScreen(arcade.View):
         
         
         
-class PreferenceScreen(arcade.View):
+class PreferenceScreen(BackgroundScreen):
     def __init__(self, window = None, background_color = None):
         super().__init__(window, background_color)
         self.manager = arcade.gui.UIManager()
@@ -227,13 +245,15 @@ class PreferenceScreen(arcade.View):
     #when screen is shown do...
     def on_draw(self):
         self.clear()
+        #draws background video first so everything sits ontop
+        self.draw_background()
         self.title.draw()
         self.manager.draw()
         
         
         
         
-class SonicScape_MainScreen(arcade.View):
+class SonicScape_MainScreen(BackgroundScreen):
     def __init__(self, window = None, background_color = None):
         super().__init__(window, background_color)
         
@@ -277,8 +297,12 @@ class SonicScape_MainScreen(arcade.View):
         offset = self.card.x - self.home_x
         if offset > swipe_distance:
             self.like()
-        elif offset < swipe_distance:
+        elif offset < -swipe_distance:
             self.dislike()
+        else:
+            #if a drag was too short snap the card back
+            self.card.x = self.home_x
+            self.card.color = arcade.color.WHITE
     
     #these two functions will store the like or dislike in our back end to talk to last.fm and request similar artists songs or genres
     def like(self):
@@ -297,5 +321,7 @@ class SonicScape_MainScreen(arcade.View):
     
     def on_draw(self):
         self.clear()
+        #draws background video first so everything sits ontop
+        self.draw_background()
         self.card.draw()
         self.status.draw()
