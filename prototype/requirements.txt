@@ -4,3 +4,5 @@ arcade
 requests
 python-dotenv
 pytest
+opencv-python
+pillow
