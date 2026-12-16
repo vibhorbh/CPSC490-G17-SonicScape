@@ -101,6 +101,12 @@ Goal 3: Personalized Map with a Persistent User Profile
 **LLM Service**
 - A possible stretch goal for the team is to potentially add LLM integration to help suggest extra candidate artists, but every candidate must exist in the Last.fm data and pass the same novelty and similarity ranking as any other, so it widens the pool without choosing what the user sees. We have not selected a service, and nothing in the committed design depends on one, which means the project is complete without it. Incorporating an LLM would be nice to give us exposure to this very fast growing sector of programming however we currently have access to tools which removes the absolute need for one to be added.
 
+### External Data Sources
+Project SonicScape depends on two primary outside data providers. Results recieved from both are stored in the local SQLite database, so an item is only requested when the program is in need of it.
+
+Last.fm supplies the programs music data. When the ranking needs new artists similar to the current, the application first looks into local cache, and only if the entry is missing or older than a given amount of time will we make a request. Requests are sent no more than 2 times per second, well below Last.fm's published limit of 5 per second per IP address, and the application backs off when Last.fm returns a rate-limit or temporary-unaviable error. After each swipe, a background task fetches the likely next candidates so the nest star ssytem is ready when the user wants it. A small seed dataset is included in the repository, so the application still runs with no network connection, yet only for a limited time. 
+
+NASA supplies SonicScape with its visual theme allowing Genres, Artists, and Songs to be represented by far off star systems. Star name, Planet name, Planet radius, Sky position/Brightness, and more are fetched in one batch and stored into the local database, when necessary another request will be made to repopulate the database. NASA's medi guidlines exclude its logocas and require that use not suggest endorsement, so data will be credited, the application never displays the NASA insignia. A registed and valid NASA api key will be stored in the local .env file.
 
 ### Data Flow Diagram
 ![Figure 1: Data Flow Diagram](../docs/design/dataflow.drawio.png) 
@@ -302,20 +308,17 @@ Next semester's work starts from prototype v0, which is already in the repositor
 > Identifies tasks (project objectives) to be performed, milestones to be
 > met, and the estimated number of hours for each task.
 
-〈**This is the plan for CPSC 491 next semester — the implementation timeline,
-not this semester's proposal work.** Identify the tasks (your objectives from
-§2), the milestones, and the estimated hours for each, in the order they will
-be built. State the assumptions it rests on (sponsor availability, data
-access, hardware).〉
-
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
-| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
-| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
-
-〈Do **not** put this fall's four proposal sprints here — those live on the
-project board and in `docs/sprint-reviews/`. This section answers "how does
-the system actually get built next semester?"〉
+| Last.fm client: fetch similar genres, artists, and top tracks, and cache results in SQLite (Obj 1.2) | Suggestion Algorithm suggest a different Genre/Artist/Song in testing | Brad | 12 | 1 |
+| Save starting preferences to the unique user profile (Obj 3.1) | Users starting picks are stored and readable | Hassan | 10 | 1 |
+| Similarity ranking: Prepare next options, exclude ones already seen (Obj 1.2) | Algorithm returns the next possible star system in testing | Vibhor | 20 | 2 |
+| Save each swipe a user performs uniquely tied to them (Obj 2.1) | Every swipe on screen appears in the database | Brad | 8 | 2 |
+| User feedback updates the next suggestion (Obj 2.2) | A like or dislike measurabley changes the next recommendation | Vibhor | 10 | 2 |
+| NASA Api: Build star system and planet screens from real data (Obj 1.1) | User interface is populated to create the space theme | Vibhor | 25 | 3 |
+| Song link-out to Spotify, Apple Music, or Youtube Music (Obj 1.1) | At a planet the user can link out to their app of choice | Hassan | 5 | 3 |
+| Restore entire user history on login (Obj 3.2) | Logging back in restores all your previous information so you can jump back into the application | Brad | 10 | 3 |
+| Testing, bug fixes, final report and demo | Polished finished product is ready and up to standard | All | 25 | 4 |
 
 ## 7. AI Usage
 
