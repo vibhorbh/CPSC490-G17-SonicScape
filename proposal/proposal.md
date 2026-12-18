@@ -207,6 +207,102 @@ The ER diagram in Figure 1 illustrates the seven entities used in SonicScape's p
 
 The USER_GENRE_PREFERENCE and USER_ARTIST_PREFERENCE tables connect individual users to the genres and artists they select. Each preference record contains a unique identifier, references to the user and selected music item, and a timestamp. The SWIPE_HISTORY table records user interactions using a user ID, target type, target ID, swipe direction, and timestamp. A user can have multiple preferences and swipe records, but each of those records belongs to a specific user. Primary keys uniquely identify database records, while foreign keys establish relationships between tables. Together, these connections allow SonicScape to organize music information and retrieve each user's saved activity.
 
+#### User Authentication and Account Security
+
+User authentication is an important part of Goal 3 because SonicScape is designed to provide a personalized music discovery experience for each user. Without an authentication system, the application would not be able to determine which music preferences and swipe history belong to a specific user. The authentication system connects the user interacting with the frontend to the information stored within the local SQLite database. This allows multiple users to use the same application while maintaining separate profiles and recommendation histories.
+
+When a new user opens SonicScape, they will have the option to create an account or sign into an existing account. During registration, the user will enter a username and password. The backend will validate the information before creating a new record in the database. If the username already exists or the required fields are empty, the application will display an error message. Once an account is successfully created, a unique user ID will be assigned to the account. This identifier will be used throughout the application when storing and retrieving information associated with that user.
+
+Another important consideration is the security of user passwords. Although the current prototype provides basic account creation and login functionality, additional security improvements are planned for the implementation phase. Instead of storing passwords as readable text, the completed application will use salted password hashing. Each password will be processed using a password-hashing algorithm and a unique salt before being stored in the database. When a user attempts to sign in, the application will verify the entered password against the stored hash. This reduces the risk of exposing original passwords if someone gains access to the database file.
+
+The backend will also use parameterized SQL queries when processing information entered by users. This helps prevent user input from being interpreted as executable SQL commands. Database constraints and input validation will work together to prevent invalid account information and maintain the integrity of the database.
+
+When a returning user successfully signs into SonicScape, the application will identify the corresponding user ID and retrieve the preferences and swipe history associated with that account. If authentication fails, the application will display a general error message without revealing whether the username or password was incorrect. When the user signs out, the application will clear the active session and any user-specific information temporarily stored in memory.
+
+The authentication system will provide the foundation for the persistent user profile functionality described in Goal 3. By combining account validation, password security, and user-specific database operations, SonicScape will be able to maintain separate profiles and provide a consistent personalized experience across multiple sessions.
+
+#### Starting Preferences and Profile Initialization
+
+When a user creates an account for the first time, SonicScape will not have any previous information about their music preferences. To address this problem, the application will provide a starting preferences screen that allows new users to select genres and artists that interest them. These selections will provide the recommendation system with initial information that can be used to generate a personalized music map.
+
+After successfully creating an account, the user will be directed to the starting preferences screen. The available genres and artists will be obtained from the music catalogue stored within the local database. Users will be able to select their preferred options before continuing to the main application. The selected preferences will then be associated with the unique user ID created during registration.
+
+The USER_GENRE_PREFERENCE and USER_ARTIST_PREFERENCE tables will be responsible for storing these selections. Each record will contain a reference to the user and the corresponding genre or artist. Rather than creating separate copies of music information for every account, these tables will reference existing records within the shared music catalogue. This allows the application to maintain independent user profiles without unnecessarily duplicating information.
+
+For example, one user may select hip-hop and rap as their preferred genres, while another user may select rock and pop. Although both users have access to the same music catalogue, the recommendation system can use their individual preferences to generate different starting recommendations. This demonstrates how the database design supports the personalized music discovery experience described in Goal 3.
+
+Database uniqueness constraints will be used to prevent duplicate preference records. If a user selects and deselects an artist before completing the starting preferences process, only their final selections should be stored. This will help maintain accurate information and prevent duplicate preferences from affecting the recommendation process.
+
+Once the starting preferences have been saved, the recommendation component will retrieve the selected genres and artists. This information will be used alongside artist similarity data to determine which music should initially be prioritized. As the user continues exploring the application, additional information collected through swipe interactions will help the recommendation system better understand their interests.
+
+The application must also handle situations where a user does not have any saved preferences. In these situations, SonicScape should continue operating without displaying unexpected errors or crashing. A possible approach is to provide a default selection of music until the user supplies additional feedback.
+
+Returning users will have their previously saved preferences retrieved from the database instead of being required to complete the starting preferences process every time they sign in. This allows users to continue their personalized music discovery experience across multiple sessions and supports the persistent profile requirements established in Goal 3.
+
+#### Database Operations and Session Persistence
+
+Database persistence is an important requirement for SonicScape because users should be able to continue their personalized music discovery experience after closing and reopening the application. If user information were only stored temporarily in memory, preferences and swipe history would be lost whenever the application was closed. The local SQLite database will provide persistent storage for this information.
+
+Throughout normal application usage, the backend will perform several different database operations. These operations will allow the application to create accounts, retrieve user information, save starting preferences, record swipe interactions, and restore previously saved profiles.
+
+| Database Operation | Purpose |
+|---|---|
+| INSERT | Creates account, preference, and swipe history records. |
+| SELECT | Retrieves saved user information and music preferences. |
+| UPDATE | Modifies existing records when required by supported functionality. |
+| JOIN | Retrieves related information from multiple database tables. |
+| COMMIT | Saves completed database transactions. |
+| ROLLBACK | Reverses incomplete database transactions when errors occur. |
+
+For example, when a user swipes right or left on an artist, the frontend will identify the interaction and communicate the necessary information to the backend. The backend will record the interaction within the SWIPE_HISTORY table. Each record will contain the active user ID, the type of item being evaluated, the identifier of that item, the direction of the swipe, and the time of the interaction.
+
+Recording this information allows the application to maintain a history of the user's interactions with different genres, artists, and songs. The recommendation system can retrieve this information when determining which music should be prioritized. This also allows previous interactions to influence recommendations during future sessions rather than limiting the recommendation system to information collected during the current session.
+
+When retrieving user information, database queries must identify the currently authenticated user. For example, when retrieving an individual's preferred artists, the backend will filter the results using the active user ID. Without this filtering, information associated with multiple accounts could be combined, resulting in inaccurate recommendations and violating the separation requirements described in the Goal 3 specification.
+
+Database transactions will also help maintain consistency when multiple related records need to be saved. For example, saving a user's starting preferences may require inserting several genre and artist records. If an error occurs during this process, the transaction can be reversed to prevent partially saved information. Foreign key constraints will also help ensure that preference records reference valid users, genres, and artists.
+
+When a returning user signs into SonicScape, the backend will retrieve their previously saved preferences and swipe history. This information will be provided to the recommendation component, which will use it to generate a personalized music map. The user will therefore be able to continue exploring music without losing the information collected during previous sessions.
+
+The persistence system connects all three goals of SonicScape. Goal 1 provides the music discovery interface and recommendations, Goal 2 collects feedback through swipe interactions, and Goal 3 ensures that the information collected through these interactions remains available across multiple sessions.
+
+#### Goal 3 Testing and Validation
+
+Testing will be an important part of developing the persistent user profile system because problems involving authentication or database operations could negatively affect the entire application. Even if the graphical interface and recommendation system function correctly, users will not receive a consistent personalized experience if their information cannot be reliably stored and retrieved.
+
+The testing process will be based on the functional and non-functional requirements established in the Goal 3 specification. Each requirement will be associated with test cases that describe the expected behavior of the application. This will allow the development team to determine whether the implemented functionality satisfies the original project objectives.
+
+Authentication testing will focus on verifying that users can successfully create accounts and sign into existing accounts. Additional tests will examine duplicate usernames, empty registration fields, incorrect passwords, and usernames that do not exist. These situations are important because the application must respond appropriately to invalid input without crashing or allowing unauthorized access.
+
+Password security testing will examine how account credentials are stored within the SQLite database. Once salted password hashing has been implemented, the database should not contain readable passwords. Testing will also verify that two accounts using the same password can have different stored hashes because of their unique salts.
+
+Database testing will focus on verifying that user preferences and swipe history are correctly stored and retrieved. These tests will also examine whether information remains available after restarting the application and whether multiple accounts can maintain separate profiles.
+
+The following table describes proposed test cases for Goal 3.
+
+| Test ID | Test Case | Expected Result |
+|---|---|---|
+| G3-T01 | Register a new account. | Account is created successfully. |
+| G3-T02 | Register an existing username. | Duplicate registration is rejected. |
+| G3-T03 | Submit empty registration fields. | Validation error is displayed. |
+| G3-T04 | Sign in with correct credentials. | Access is granted. |
+| G3-T05 | Sign in with incorrect credentials. | Access is denied. |
+| G3-T06 | Examine stored passwords. | Passwords are not stored as readable text. |
+| G3-T07 | Save genre preferences. | Preferences are associated with the correct account. |
+| G3-T08 | Save artist preferences. | Preferences are associated with the correct account. |
+| G3-T09 | Save duplicate preferences. | Duplicate records are prevented. |
+| G3-T10 | Perform a swipe interaction. | Swipe information is recorded. |
+| G3-T11 | Restart the application. | Previously saved information is restored. |
+| G3-T12 | Switch between user accounts. | User information remains separate. |
+| G3-T13 | Sign in without saved preferences. | Application continues without crashing. |
+| G3-T14 | Simulate a failed transaction. | Incomplete database changes are reversed. |
+
+Automated testing will be performed using pytest. This will allow the development team to test individual backend functions and database operations independently of the graphical interface. Temporary test databases can be created to prevent automated tests from modifying actual user information. These databases will contain controlled test records that allow developers to compare expected results with the actual results returned by the backend.
+
+Manual testing will also be necessary to verify that the frontend and backend communicate correctly. For example, a team member can create an account, select starting preferences, perform several swipe interactions, close the application, and sign in again. The restored profile can then be examined to determine whether the information was successfully maintained.
+
+The proposed test cases will serve as a reference during the implementation phase of CPSC 491. As additional functionality is developed, the corresponding tests will be implemented and executed. Any identified problems will be corrected before the functionality is considered complete. This testing process will help ensure that the persistent user profile system satisfies the requirements of Goal 3 and provides a reliable foundation for personalized music recommendations.
+
 ### Specification and design documents
 
 | Document | Kind | Covers | Issues |
