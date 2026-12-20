@@ -4,7 +4,7 @@
 **CPSC 490 Undergraduate Seminar in Computer Science — Proposal for Capstone Project**
 
 **Group 17 — SonicScape** · Sponsor: Independent
-Authors: Bhargava, Vibhor (vibhorbh), De Boer Bradley (braddeboer), Kaur Jaspreet (jaspreek9k), Alrubai Hassan (hassanalrubai02) 
+Authors: Bhargava, Vibhor (vibhorbh), De Boer Bradley (braddeboer), Alrubai Hassan (hassanalrubai02) 
 Date: 2026-09-17
 
 ## 0. Abstract
@@ -28,6 +28,17 @@ Our plan was to create SonicScape, a desktop application that grabs users' atten
 | Every Noise at Once | 2D scatter-plot map of thousands of genres; click a genre to hear a sample and drill into a map of its artists | Shows how genres relate spatially; great for curiosity-driven exploration | Same map for every user; doesn't learn a user's taste; a reference tool, not a listening app | SonicScape builds a personal sequence of recommendations from each user's starting picks and swipe history, and remembers it between sessions |
 | Apple Music | Algorithmic Discovery Station that plays songs the listener has not heard, plus weekly Made for You mixes such as New Music Mix | Continuous stream of unfamiliar songs; weekly mixes are easy to start | Delivered as a radio station and fixed playlists, so discovery is still passive listening; Apple has not published how songs are chosen | SonicScape shows one star system at a time and lets the user swipe to like or dislike it, and its similarity-based ranking is simple enough for us to describe and inspect |
 
+Spotify's DJ builds a running listening session from a user's history and can be steered by voice or text [1]. Our team found that it often returned music to the user already listens to, and the discovery portion of DJ X often does not produce music that aligns with what the AI agent claims it is giving the user. SonicScape differs by choosing the next artist for the user from artists they have not visted yet, using a ranking that we can inspect and explain, and by using swipes as the user's only feedback. 
+
+Music Galaxy shows ~17 thousand artists as a three-dimenstional map positined by shared audience, which makes it the closest existing tool to our idea [2]. It is a visualtion that provides no way for the user to say what they like, no recommendation loop, and no playback flow. SonicScape adds explicit swipe feedback and a ranking that responds to it, and will provide the user a way to open songs to an external third party streaming app. 
+
+YouTube Music recommends music from a user's listening and video-watch history across a very wide catalog [3]. Our experience was that reccommendations returned to the same artists, and browing follows a conventional list-and-menu layout. SonicScape replaces browsing with a short path from genre to artist to song, and its novelty rule keeps already seen artists from being recommended again. 
+
+Every Noise at Once is a two-dimensional map of thousands of genres where a click plays a sample and opens a map of artists [4]. It shows how genres relate, but every visitor sees the same map and it does not learn any user's individual taste. SonicScape builds each user's sequence of recommendations from their own starting picks and swipes and remembers it between sessions.
+
+Apple Music's Discovery Station is an algorithmic radio station that plays songs a listener has not heard [5], and its weekly Made for You mixes, such as the New Music Mix, supply new releases and favorites. Both are consumed as passive listening, and the services do not describe how songs are chosen. SonicScape keeps the user in control by asking for a like or a dislike on each item and by tying every recommendation to a liked artist.
+
+All together these tools solve parts of the music discovery problem: they can offer catalogs, personalization, or spatial exploration. Not a single one combines spatial presentation, explicit one gesture feedback, and a ranking whose every result can be traced to an individual user's choices, and that is the specific combination we aim to provide with SonicScape.
 
 ### 1.2 Problem Statements
 
@@ -37,7 +48,11 @@ Our plan was to create SonicScape, a desktop application that grabs users' atten
 | P2 Spatial music tools let users explore but give them no quick way to say what they like or don’t, so the experience can’t respond to them. | Goal 2 |
 | P3 Existing music maps show the same view to everyone and don’t remember the user, so exploration never becomes personal. | Goal 3 |
 
+The first problem, P1, is that users discover music mainly through lists, search, and algorithmic sessions that tend to replay what they already listen to, so finding genuinely new music is hard. The tools described in §1.1 each offer discovery features, but our own experience was that their results were inconsistent and often familiar. SonicScape addresses P1 through Goal 1 [epic:#21], which uses artist similarity to choose unvisited artists and never recommends an artist the user has already seen.
 
+The second problem, P2, is that existing spatial music tools let users explore but give them no quick way to say what they like or dislike, so the experience cannot respond to them. A map that only displays data stays the same however a user reacts. SonicScape addresses P2 through Goal 2 [epic:#22], in which a swipe on a genre, artist, or song records a like or dislike and changes what the user is shown next.
+
+The third problem, P3, is that existing music maps show the same view to everyone and do not remember the user, so exploration never becomes personal. SonicScape addresses P3 through Goal 3 [epic:#23], which stores each user's account, starting picks, and swipe history in a local database and restores them at every sign-in.
 
 ## 2. Goals and Objectives
 
@@ -51,8 +66,11 @@ Our plan was to create SonicScape, a desktop application that grabs users' atten
   - Objective 3.1: Let users create an account or sign in. On first login, they pick starting genres and artists that seed their map. [[story:#29]](https://github.com/vibhorbh/CPSC490-G17-SonicScape/issues/29)
   - Objective 3.2: Save each user’s profile, preferences, swipe history to a local database, and restore them on sign-in so the map reflects past sessions. [[story:#30]](https://github.com/vibhorbh/CPSC490-G17-SonicScape/issues/30)
 
+Goal 1 is to let a user navigate from genres to artists to songs and to surface artists who are new to them [epic:#21]. Its first objective is to build a three-level structure in which genres are galaxies, artists are star systems, and songs are planets, so that a user can move between the levels and open a song on an external listening service by selecting its planet [story:#25]. Its second objective is to choose which artists to feature based on their similarity to artists the user likes, excluding artists the user has already visited, so that each session surfaces artists that are new to the user [story:#26].
 
+Goal 2 is to let the user tell the application what they like and have it respond [epic:#22]. Its first objective is to let a user swipe right or left on any genre, artist, or song to record a like or a dislike [story:#27]. Its second objective is to use that feedback to update what is featured next, so that items similar to liked ones are prioritized and disliked items and their close neighbors are deprioritized [story:#28].
 
+Goal 3 is to make the experience personal and persistent [epic:#23]. Its first objective is to let a user create an account or sign in and, on first login, choose starting genres and artists that seed their recommendations [story:#29]. Its second objective is to save each user's profile, preferences, and swipe history in a local database and restore them at sign-in, so that recommendations reflect past sessions [story:#30].
 
 ## 3. Proposed Approaches
 
@@ -334,6 +352,26 @@ The proposed test cases will serve as a reference during the implementation phas
 
 **Goal 3 Database Design** (Epic #23, Stories #29 and #30, Task #43). This entity-relationship diagram shows the proposed database structure for SonicScape's persistent user profiles, and how user accounts, starting genre and artist preferences, and swipe history relate to the shared music catalogue. It contains seven entities in two groups. The music catalogue is shared by all users: each GENRE has an ID and a unique name, each ARTIST has an ID, a name, and a foreign key to the genre that categorizes it, and each SONG has an ID, a title, and a foreign key to the artist that created it. The remaining four entities belong to individual accounts. USER stores an ID, a unique username that rejects duplicates (FR-10), a password hash that is salted and never stored as plaintext (NFR-1), and the date the account was created. USER_GENRE_PREFERENCE and USER_ARTIST_PREFERENCE record the starting genres and artists a user selects: each row links one user to one genre or artist with the time it was selected, and the pair of user and genre, or user and artist, is unique, so the same choice cannot be saved twice (FR-5). SWIPE_HISTORY records every swipe with the user who made it, the type of item swiped (genre, artist, or song), the item's ID in the table named by that type, the direction (left or right), and the time of the swipe (FR-7). Every user-owned table carries a user_id foreign key marking its owner, which keeps each user's preferences and swipes separate from other accounts (NFR-3). Primary keys identify records, foreign keys link related entities, and unique keys prevent duplicate values. Taken together, the diagram shows how the requirements of the Goal 3 specification are reflected in the database: account creation and duplicate checks in USER, starting selections in the two preference tables, and swipe history in SWIPE_HISTORY.
 
+### Implementation of Prototype v0
+The prototype lives in the prototype/ folder of the repository, and its source is organized in src/sonicscape/ into four packages that match the components in the architecture diagram (Figure 4): frontend, backend, recommender, and database.
+
+The frontend package holds the screens and the helpers they share. ScreenViews.py defines five screens as Arcade views: the sign-in screen, the login screen, the account creation screen, the preference screen, and the main screen that holds the swipe test. Arcade draws each view many times per second and calls its handlers for mouse and keyboard events [13]. Clickable text labels use a helper in helpers.py that tests whether a click lies inside a label's hitbox, and the form screens use Arcade's interface manager for text boxes. An animated star background is drawn behind the screens (task #78), created once in main.py and shared by every screen. The entry point, main.py, creates the window and shows the sign-in screen, and the application is started from the prototype folder with python -m src.sonicscape.main after loading into the virtual enviornment, all necessary steps to launch can be found in the prototype folders readme.
+
+The database package holds db.py and schema.sql. SQLite is used through Python's standard sqlite3 module [14]. The schema currently defines the "users" table, and db.py provides functions to create an account and to verify a sign-in. Creating an account rejects an empty field or a username that is already taken, and verifying a sign-in returns the same failure for an unknown username and for a wrong password, so the screen does not reveal which specific entry was wrong. All queries use parameter placeholders and never build SQL from user input. Currently the db.py stores passwords as plain text and in CPSC 491 we plan to impliment hashing and salting to the passwords to increase user security.
+
+The backend package will hold the Last.fm client, which will send a request for artists similar to a given artist and returns their names and match scores. The recommender package also currently contains placeholders, as the ranking is planned for CPSC 491.
+
+| Component | State in v0 |
+| --- | --- |
+| Sign-in, login, and account screens | Built |
+| Preference Screen | Built, but entered text is not yet saved |
+| Swipe on main screen | Built as a test with placeholders, not yet saved |
+| Last.fm client | Not Built |
+| Galaxy, star system, and planet screens ([story:#25]) | Not Built |
+| Recommendation ranking ([story:#26], [story:#28]) | Not Built |
+| Saved swipe history and restore at sign-in ([story:30]) | Not Built |
+| Salted password hashing | Not Built |
+
 ### Planned activities — the work items
 
 | Issue | Type | Activity | Parent | Owner | Sprint |
@@ -401,8 +439,7 @@ Next semester's work starts from prototype v0, which is already in the repositor
 
 ## 6. Project Timeline
 
-> Identifies tasks (project objectives) to be performed, milestones to be
-> met, and the estimated number of hours for each task.
+The project during 491 is divided into four distinct phases, with each phase focusing on a different part of the application's development. Phase 1 establishes the music data retrieval process and user preference storage. Phase 2 focuses on the recommendation algorithm and swipe-feedback functionality. Phase 3 completes the galaxy map interface, external song links, and restoration of user history. Phase 4 is dedicated to integration, testing, bug fixes, and preparation of the final report and demonstration.
 
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
@@ -413,34 +450,30 @@ Next semester's work starts from prototype v0, which is already in the repositor
 | User feedback updates the next suggestion (Obj 2.2) | A like or dislike measurabley changes the next recommendation | Vibhor | 10 | 2 |
 | NASA Api: Build star system and planet screens from real data (Obj 1.1) | User interface is populated to create the space theme | Vibhor | 25 | 3 |
 | Song link-out to Spotify, Apple Music, or Youtube Music (Obj 1.1) | At a planet the user can link out to their app of choice | Hassan | 5 | 3 |
-| Restore entire user history on login (Obj 3.2) | Logging back in restores all your previous information so you can jump back into the application | Brad | 10 | 3 |
+| Restore entire user history on login (Obj 3.2) | Logging back in restores all your previous information so you can jump back into the application | Brad | 5 | 3 |
 | Testing, bug fixes, final report and demo | Polished finished product is ready and up to standard | All | 25 | 4 |
 
 ## 7. AI Usage
 
-> Per the course AI policy (see the syllabus, Use of AI Tools), disclose the
-> AI tools used in preparing this proposal and the prototype: which tools,
-> for what tasks (e.g., code generation, test writing, debugging,
-> diagramming), and approximately what fraction of each artifact was
-> AI-assisted.
->
-> Reminder: the prose of this proposal must be your own writing. You remain
-> fully responsible for the correctness of all AI-assisted work, including
-> the prototype code.
+Our team used Claude, an AI assistant from Anthropic, while preparing this proposal and the prototype. The project idea, the three goals and their objectives, the one-star-system-at-a-time design, and the technology choices (Python, Arcade, SQLite, Last.fm, and NASA data) were decided by the team rather than suggested by an AI model.
 
-〈Your disclosure. Naming the tool is not disclosure — name what it drafted,
-what fraction of each artifact was AI-assisted, and how you verified it.〉
+During the first sprint, our team initially attempted to complete the project planning and coursework without relying on AI assistance. However, as we became more familiar with the expectations of the course and the requirements of a collaborative software project, we began using Claude to help us understand unfamiliar material. It was particularly useful when learning GitHub workflows, including creating issues, managing branches, submitting pull requests, and organizing development tasks. It also helped clarify project requirements and explain concepts that were initially difficult for the team to understand.
+
+For the proposal, Claude produced outlines and rough first drafts of text, and it reviewed our sections for typos and for contradictions between them. The team already had a clear vision of the project, and we needed help explaining the process we were following to build it. The team read every addition carefully and rewrote it by hand, with changes made wherever they were needed. We estimate that roughly 20% of the first-draft wording in each section came from Claude. This estimate refers to wording initially generated by Claude rather than the additional assistance it provided through proofreading, restructuring, and improving team drafted explanations. 
+
+Claude was also used as a technical reference during prototype development. Its primary purpose was to explain how particular Python libraries and functions worked, provide example implementations, and assist with interpreting programming errors. We estimate that approximately 10% of the initial Arcade backend code and 10% of the initial SQLite backend code were directly provided by Claude. After these initial examples, Claude was used primarily as a reference when developing additional screens, interface elements, and database functionality. The team remained responsible for integrating the code, reviewing suggestions, and making modifications to meet the project's requirements. The prototype was developed incrementally, and testing at this stage was limited to the functionality that had been implemented; a complete end-to-end application test remained part of the subsequent development work.
+
+Finally, our team retained responsibility for the accuracy and functionality of all submitted work. AI-generated explanations and technical suggestions were reviewed before being incorporated into the project. We also used manual checks and the repository's automated checks during development to identify problems. AI assistance was not treated as a replacement for understanding, reviewing, or testing our implementation. All final project decisions, revisions, and responsibility for the submitted proposal and prototype remained with the team.
 
 ## 8. References
 
-> [1] Burges, C. J. C. Tutorial on Support Vector Machines for Pattern
-> Recognition. Kluwer Academic Publishers, 1998.
-> [2] Chen, P., Fan, R., and Lin, C. A study on SMO-type decomposition
-> methods for support vector machines. IEEE Transactions on Neural Networks,
-> 2006.
-> [3] For Wikipedia, specify the URL here
-> [4] For a web source, specify the URL here plus date accessed
-
-〈Number references in the order first cited and cite them in the text as
-[1], [2]. Every entry must be a source a team member has actually read and
-can produce on request.〉
+[1] NASA Open APIs, API key and rate limit information. https://api.nasa.gov/assets/html/authentication.html. Accessed: September 12, 2026.
+[2] NASA, "Guidelines for Using NASA Images and Media." https://www.nasa.gov/nasa-brand-center/images-and-media/. Accessed: September 12, 2026.
+[3] Last.fm, "Last.fm API." https://www.last.fm/api. Accessed: September 12, 2026.
+[4] Last.fm, "API Terms of Service." https://www.last.fm/api/tos. Accessed: September 12, 2026.
+[5] Graham, M. Spotify’s AI DJ X on the Human Side of Artificial Intelligence, Music, and Culture. Boardroom, August 14, 2025. https://boardroom.tv/spotify-ai-dj-x-artificial-intelligence-music-culture-interview/. Accessed: October 2, 2026.
+[6] AppleInsider, "Apple Music debuts new algorithmic Discovery Station radio," Aug. 7, 2023. https://appleinsider.com/articles/23/08/07/apple-music-debuts-new-algorithmic-discovery-station-radio. Accessed: October 2, 2026.
+[7] Music Galaxy. https://galaxy.spotifytrack.net/. Accessed: October 2, 2026.
+[8] Google. Ask Music for Music and Podcasts. YouTube Music Help. https://support.google.com/youtubemusic/answer/17090260?hl=en. Accessed: October 2, 2026.
+[9] Quint, T. Every Noise at Once. https://quint-t.github.io/Every-Noise-at-Once/. Accessed: October 2, 2026.
+[10] Anthropic. Claude. https://claude.ai/. Accessed: Throughout the project.
